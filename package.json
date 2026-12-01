@@ -1,6 +1,6 @@
 {
   "name": "@plasius/game-multiplayer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Provider-neutral authoritative room, matchmaking and reconnect contracts for Plasius games",
   "type": "module",
   "sideEffects": false,
