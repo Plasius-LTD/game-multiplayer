@@ -54,7 +54,7 @@ describe("release workflow trust boundaries", () => {
 
   it("uses supported phase-isolated concurrency", () => {
     expect(cdWorkflow).toContain(
-      "group: npm-cd-${{ github.repository }}-${{ inputs.phase == 'publish'",
+      "group: npm-cd-${{ github.repository }}-${{ inputs.phase != 'prepare' && format('{0}-{1}', inputs.phase, inputs.expected_commit_sha) || 'prepare' }}",
     );
     expect(cdWorkflow).toContain("inputs.expected_commit_sha");
     expect(cdWorkflow).toContain("cancel-in-progress: false");
@@ -83,11 +83,11 @@ describe("release workflow trust boundaries", () => {
     expect(cdWorkflow).toContain("id-token: write");
     expect(cdWorkflow).toContain("--provenance");
     expect(cdWorkflow).toContain("npm publish");
-    const marker = "\n      - name: Register new package with standard npm credential\n";
-    const registration = cdWorkflow.split(marker)[1]?.split("\n      - name:")[0];
-    expect(registration).toBeTruthy();
-    expect(registration).toContain("NPM_TOKEN: ${{ secrets.NPM_TOKEN }}");
-    expect(cdWorkflow.replace(marker + registration, "")).not.toContain("NPM_TOKEN");
+    expect(cdWorkflow).not.toContain("first_publication");
+    expect(cdWorkflow).not.toContain("NPM_TOKEN");
+    expect(cdWorkflow).toContain("GitHub OIDC is unavailable; refusing npm publication.");
+    expect(cdWorkflow).toContain("if: inputs.phase == 'publish' || inputs.phase == 'pack'");
+    expect(cdWorkflow).toContain("publish:\n    if: inputs.phase == 'publish'");
     expect(cdWorkflow).not.toContain("NPM_BOOTSTRAP_TOKEN");
     expect(cdWorkflow).not.toContain("NODE_AUTH_TOKEN");
     expect(npmConfig).not.toContain("_authToken");

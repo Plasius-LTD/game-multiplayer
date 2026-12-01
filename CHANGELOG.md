@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Require the shared tokenless OIDC release contract, permanently reject legacy credential registration, and isolate npm configuration during publication.
+
 ## [0.1.1] - 2026-12-01
 
 - Update ESLint's development-only `cross-spawn` lock entry to 7.1.2 for

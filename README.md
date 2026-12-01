@@ -203,8 +203,9 @@ promotes versioned sections. Preparation and the merged-main check reuse
 Schema's dependency-free `scripts/release-changelog.mjs`, reject placeholder or
 empty release notes, and preserve published history on retries. See the
 [release-note design](docs/design/release-notes.md) for the template revision
-and validation contract. The first-registration and permanent OIDC handover
-remain governed by the [publication route](docs/design/first-publication.md).
+and validation contract. All releases use the permanent OIDC
+[publication route](docs/design/tokenless-npm-publication.md); the former
+credential-backed first-registration path is retired.
 
 ## Build tooling
 
@@ -228,12 +229,12 @@ still use the approved release workflow.
 
 ## Package registration and trusted publishing
 
-The release workflow follows the shared `@plasius/schema` template. Initial
-registration of `@plasius/game-multiplayer@0.1.0` is verified and its enrollment
-descriptor is retired. Releases use main `cd.yml`, the `production` environment
-and npm Trusted Publishing through OIDC. Ordinary releases do not use `NPM_TOKEN`;
-an explicit first-registration request now fails before registry access. See the
-[registration design](docs/design/shared-first-registration.md) and
-[ADR 0004](docs/adrs/adr-0004-shared-schema-registration.md) for exact admission, credential cleanup
-and the OIDC handover checks. Each release remains incomplete until CD and npm
-registry integrity are verified.
+All releases use the verified Schema tokenless template: main `cd.yml`, the
+protected `production` environment and GitHub-hosted npm Trusted Publishing.
+Stored npm publishing credentials, registration opt-ins and fallback paths are
+not supported. The legacy registration helper permanently refuses requests
+without reading credentials or contacting npm. Read-only packaging has no
+production or OIDC authority. See the [release design](docs/design/tokenless-npm-publication.md)
+and [ADR-0006](docs/adrs/adr-0006-tokenless-npm-publication.md).
+Each release requires source/main CI, exact artifact/provenance verification and
+clean consumers before completion.
