@@ -1,5 +1,7 @@
 # Shared first package registration
 
+> Historical registration record. The [tokenless design](tokenless-npm-publication.md) supersedes all credential-backed steps below.
+
 Feature Plasius-LTD/plasius-ltd-site#1597, Story #2547, package Task #12.
 Inherited control: `platform.public-artifact-integrity.enabled`; all integrity checks
 remain unconditional. Publication does not enable a runtime feature.

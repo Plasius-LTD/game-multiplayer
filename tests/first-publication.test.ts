@@ -22,7 +22,7 @@ const valid = {
   workflowSha: sha,
 };
 
-describe("one-time arcade package registration", () => {
+describe("retired credential registration", () => {
   it("refuses retired enrollment before verification despite an explicit valid opt-in", async () => {
     const file = fileURLToPath(new URL("../.github/npm-first-publication.json", import.meta.url));
     expect(existsSync(file)).toBe(false);
@@ -36,16 +36,14 @@ describe("one-time arcade package registration", () => {
     const report = vi.fn();
     expect(await runFirstPublication(env, { readDescriptor: () => readFirstPublicationDescriptor(file), verify, report })).toBe(1);
     expect(verify).not.toHaveBeenCalled();
-    expect(report).toHaveBeenCalledExactlyOnceWith("First-publication verification failed; check enrollment, exact main and registry absence.\n");
+    expect(report).toHaveBeenCalledExactlyOnceWith("First-publication verification failed; credential registration is retired.\n");
   });
 
-  it.each(["game-runtime", "game-multiplayer", "arcade-games"])("admits only absent %s 0.1.0 from its exact main CD", async name => {
+  it.each(["game-runtime", "game-multiplayer", "arcade-games"])("refuses the retired valid enrollment for %s before requesting npm", async name => {
     const registry = vi.fn().mockResolvedValue({ status: 404 });
-    await verifyFirstPublication({ ...valid, descriptor: { ...descriptor, repository: `Plasius-LTD/${name}`, packageName: `@plasius/${name}` }, repository: `Plasius-LTD/${name}`, packageName: `@plasius/${name}`,
-      workflowRef: `Plasius-LTD/${name}/.github/workflows/cd.yml@refs/heads/main` }, registry);
-    expect(registry).toHaveBeenCalledExactlyOnceWith(`https://registry.npmjs.org/@plasius%2f${name}`, {
-      signal: expect.any(AbortSignal), redirect: "error", headers: { accept: "application/json" },
-    });
+    await expect(verifyFirstPublication({ ...valid, descriptor: { ...descriptor, repository: `Plasius-LTD/${name}`, packageName: `@plasius/${name}` }, repository: `Plasius-LTD/${name}`, packageName: `@plasius/${name}`,
+      workflowRef: `Plasius-LTD/${name}/.github/workflows/cd.yml@refs/heads/main` }, registry)).rejects.toThrow("retired");
+    expect(registry).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -63,31 +61,27 @@ describe("one-time arcade package registration", () => {
   });
 
   it.each([200, 301, 302, 401, 403, 410, 429, 500, undefined])("does not mistake status %s for absence", async status => {
-    await expect(verifyFirstPublication(valid, vi.fn().mockResolvedValue({ status }))).rejects.toThrow("confirmed absent");
+    await expect(verifyFirstPublication(valid, vi.fn().mockResolvedValue({ status }))).rejects.toThrow("retired");
   });
 
-  it("bounds the anonymous registry check and fails closed on network, redirect and timeout errors", async () => {
+  it("refuses without starting network, redirect or timeout operations", async () => {
     const timeout = vi.spyOn(AbortSignal, "timeout");
     try {
       for (const reason of [new TypeError("network"), new TypeError("redirect"), new DOMException("expired", "TimeoutError")]) {
         await expect(verifyFirstPublication(valid, vi.fn().mockRejectedValue(reason))).rejects.toThrow();
       }
-      expect(timeout.mock.calls).toEqual([[10_000], [10_000], [10_000]]);
+      expect(timeout).not.toHaveBeenCalled();
     } finally { timeout.mockRestore(); }
   });
 
-  it("maps environment admission without passing the credential to the verifier or leaking failures", async () => {
-    const verify = vi.fn().mockResolvedValue(undefined);
-    const report = vi.fn();
-    const env = { GITHUB_REPOSITORY: valid.repository, PACKAGE_NAME: valid.packageName, PACKAGE_VERSION: valid.version,
-      FIRST_PUBLICATION: "true", NPM_TOKEN: "synthetic-test-credential", GITHUB_REF: valid.ref,
-      GITHUB_WORKFLOW_REF: valid.workflowRef, GITHUB_EVENT_NAME: valid.eventName, EXPECTED_SHA: sha, ACTUAL_SHA: sha, GITHUB_SHA: sha };
-    expect(await runFirstPublication(env, { verify, report, readDescriptor: () => descriptor })).toBe(0);
-    expect(verify).toHaveBeenCalledExactlyOnceWith(valid);
-    expect(report).not.toHaveBeenCalled();
-    verify.mockRejectedValue(new Error("synthetic private registry detail"));
-    expect(await runFirstPublication(env, { verify, report, readDescriptor: () => descriptor })).toBe(1);
-    expect(report).toHaveBeenCalledExactlyOnceWith("First-publication verification failed; check enrollment, exact main and registry absence.\n");
+  it("refuses without reading credentials or trusting an injected admission callback", async () => {
+    const verify = vi.fn().mockResolvedValue(undefined), report = vi.fn();
+    const readDescriptor = vi.fn(() => descriptor);
+    const env = new Proxy({}, { get: () => { throw new Error("private value must not be read"); } });
+    expect(await runFirstPublication(env, { verify, report, readDescriptor })).toBe(1);
+    expect(verify).not.toHaveBeenCalled();
+    expect(readDescriptor).not.toHaveBeenCalled();
+    expect(report).toHaveBeenCalledExactlyOnceWith("First-publication verification failed; credential registration is retired.\n");
   });
 
   it("runs the actual CLI boundary without network when the managed credential is absent", async () => {
@@ -101,7 +95,7 @@ describe("one-time arcade package registration", () => {
       // @ts-expect-error Exercise the dependency-free JavaScript CLI entry point.
       await import("../scripts/verify-first-publication.mjs");
       expect(process.exitCode).toBe(1);
-      expect(stderr).toHaveBeenCalledExactlyOnceWith("First-publication verification failed; check enrollment, exact main and registry absence.\n");
+      expect(stderr).toHaveBeenCalledExactlyOnceWith("First-publication verification failed; credential registration is retired.\n");
     } finally {
       process.argv = argv; process.exitCode = exitCode; stderr.mockRestore(); vi.unstubAllEnvs();
     }
