@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-01
+
 - Update ESLint's development-only `cross-spawn` lock entry to 7.1.2 for
   GHSA-ghv9-86vm-4v8m, with installed parser/escaping regressions and a real
   child-process argument control; public runtime APIs are unchanged (#12).
@@ -44,5 +46,6 @@
 - Reuse the reviewed default-off main CD first-registration route, pending
   operator credential approval and permanent OIDC handover.
 
-[Unreleased]: https://github.com/Plasius-LTD/game-multiplayer/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Plasius-LTD/game-multiplayer/compare/v0.1.1...HEAD
 [0.1.0]: https://github.com/Plasius-LTD/game-multiplayer/releases/tag/v0.1.0
+[0.1.1]: https://github.com/Plasius-LTD/game-multiplayer/releases/tag/v0.1.1
