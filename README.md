@@ -168,6 +168,11 @@ results/saves. No environment override or local authorization fallback exists.
 
 Use Node from `.nvmrc`, `npm ci`, then `npm run typecheck`, `npm run lint`,
 `npm run test:coverage`, `npm run build`, `npm run pack:check`, `npm run audit:npm`.
+Also run `npm audit --audit-level=high` to include development dependencies.
+The lockfile uses patched `cross-spawn` 7.1.2 within ESLint's existing range.
+Installed-dependency tests check Windows batch parsing and escaping in simulation,
+plus literal arguments through a real child process; they do not replace native
+Windows execution checks.
 All coverage metrics retain the 80% gate. Every source appears in combined LCOV,
 including Node privacy coverage. The exact 15-path tarball contains self-contained
 ESM/CJS/declarations for both entries. Private contributor records remain outside

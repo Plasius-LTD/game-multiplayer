@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Update ESLint's development-only `cross-spawn` lock entry to 7.1.2 for
+  GHSA-ghv9-86vm-4v8m, with installed parser/escaping regressions and a real
+  child-process argument control; public runtime APIs are unchanged (#12).
+
 - Retire verified first-registration enrollment and require ordinary npm Trusted
   Publishing, with a real-checkout regression preventing accidental re-enrollment (#12).
 
