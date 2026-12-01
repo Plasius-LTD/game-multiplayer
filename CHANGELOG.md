@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-01
+
 - Require the shared tokenless OIDC release contract, permanently reject legacy credential registration, and isolate npm configuration during publication.
 
 ## [0.1.1] - 2026-12-01
@@ -48,6 +50,7 @@
 - Reuse the reviewed default-off main CD first-registration route, pending
   operator credential approval and permanent OIDC handover.
 
-[Unreleased]: https://github.com/Plasius-LTD/game-multiplayer/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/Plasius-LTD/game-multiplayer/compare/v0.1.2...HEAD
 [0.1.0]: https://github.com/Plasius-LTD/game-multiplayer/releases/tag/v0.1.0
 [0.1.1]: https://github.com/Plasius-LTD/game-multiplayer/releases/tag/v0.1.1
+[0.1.2]: https://github.com/Plasius-LTD/game-multiplayer/releases/tag/v0.1.2
