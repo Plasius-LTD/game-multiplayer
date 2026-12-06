@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Refresh published Schema and Plasius glob dependencies, patch minimatch to 11.0.10, and retain qualified build-tool versions that pass the embedded-matcher regression.
+
 ## [0.1.2] - 2026-12-01
 
 - Require the shared tokenless OIDC release contract, permanently reject legacy credential registration, and isolate npm configuration during publication.
