@@ -87,13 +87,15 @@
   "overrides": {
     "brace-expansion": "^5.0.9",
     "esbuild": "$esbuild",
-    "minimatch": "11.0.9",
-    "picomatch": "npm:@plasius/glob@1.0.2"
+    "minimatch": "11.0.10",
+    "picomatch": "npm:@plasius/glob@1.1.4",
+    "vite": "8.3.8",
+    "rolldown": "1.2.19"
   },
   "engines": {
     "node": ">=24"
   },
   "dependencies": {
-    "@plasius/schema": "1.4.9"
+    "@plasius/schema": "1.5.7"
   }
 }
